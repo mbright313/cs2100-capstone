@@ -4,8 +4,8 @@ const TYPE_URL = 'https://pokeapi.co/api/v2/type';
 class Pokemon {
     constructor(data) {
         this.id = data.id;
-        this.name = data.name.charAt(0).toUpperCase() + data.name.slice(1);
-        this.types = data.types.map(t => t.type.name.charAt(0).toUpperCase() + t.type.name.slice(1));
+        this.name = data.name;
+        this.types = data.types.map(t => t.type.name);
         this.image = data.sprites.front_default;
     }
 }
@@ -30,7 +30,7 @@ async function getPokemonbyType(type) {
     //iterates through every pokemon found through a type API call and adds them to a list
     for(let i = 0; i < data.pokemon.length; i++) {
         const pokemonEntry = data.pokemon[i].pokemon;
-        console.log(pokemonEntry);
+        list.push(pokemonEntry.name);
     }
     return list;
 }
@@ -45,14 +45,17 @@ document.getElementById('search-form').addEventListener('submit', async event =>
     //validate types here?
 
     try {
-        if(searchValue === '') {
-            const typeSearch = await getPokemonbyType(type1)
-            showPokemon([typeSearch])
+        if(searchValue === '' && type1 != "any") {
+            const typeSearch = await getPokemonbyType(type1);
+            showPokemon(typeSearch);
         }
-        else {
+        else if(searchValue === '' && type2 != "none") {
+            const typeSearch = awa
+        }
+        else if(searchValue != '') {
             const pokemon = await getPokemon(searchValue);
             console.log(pokemon);
-            showPokemon([pokemon])
+            showPokemon([pokemon]);
         }
     }
     catch(error) {
@@ -76,8 +79,10 @@ function createCard(pokemon) {
 }
 
 async function showPokemon(list) {
-    document.getElementById('cards').replaceChildren(...list.map(createCard));
-    for(let i = 0; i < list.length; i++) {
+    document.getElementById('cards').replaceChildren();
+    for(let i = 0; i < list.length - 1; i++) {
+        console.log(list[i]);
         const pokemon = await getPokemon(list[i]);
+        document.getElementById('cards').appendChild(createCard(pokemon));
     }
 }
