@@ -1,19 +1,31 @@
 const API_URL = 'https://pokeapi.co/api/v2/pokemon';
+const TYPE_URL = 'https://pokeapi.co/api/v2/type';
 
 class Pokemon {
     constructor(data) {
         this.id = data.id;
-        this.name = data.name;
-        this.types = data.types.map(t => t.type.name);
+        this.name = data.name.charAt(0).toUpperCase() + data.name.slice(1);
+        this.types = data.types.map(t => t.type.name.charAt(0).toUpperCase() + t.type.name.slice(1));
         this.image = data.sprites.front_default;
     }
 }
 
+async function fetchData(url, errorMessage) {
+    const response = await fetch(url);
+    if(!response.ok)
+    {
+        throw new Error(errorMessage)
+    }
+    return await response.json();
+}
+
 async function getPokemon(searchText) {
-    const response = await fetch(API_URL + '/' + String(searchText).toLowerCase().trim());
-    if(!response.ok) throw new Error("Pokemon Not Found");
-    const data = await response.json();//use try catch to create this
+    const data = await fetchData(API_URL + '/' + String(searchText).toLowerCase().trim());
     return new Pokemon(data);
+}
+
+async function getPokemonbyType(type) {
+    const data = await fetchData()
 }
 
 document.getElementById('search-form').addEventListener('submit', async event => {
