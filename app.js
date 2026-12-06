@@ -25,16 +25,35 @@ async function getPokemon(searchText) {
 }
 
 async function getPokemonbyType(type) {
-    const data = await fetchData()
+    const data = await fetchData(TYPE_URL + "/" + type, 'Type not found.');
+    const list = [];
+    //iterates through every pokemon found through a type API call and adds them to a list
+    for(let i = 0; i < data.pokemon.length; i++) {
+        const pokemonEntry = data.pokemon[i].pokemon;
+        console.log(pokemonEntry);
+    }
+    return list;
 }
 
+//Search button Event Listener
 document.getElementById('search-form').addEventListener('submit', async event => {
     event.preventDefault();
-    const query = document.getElementById('search-bar').value;
+    const searchValue = document.getElementById('search-bar').value;
+    const type1 = document.getElementById('type-select').value;
+    const type2 = document.getElementById('type2-select').value;
+
+    //validate types here?
+
     try {
-        const pokemon = await getPokemon(query);
-        console.log(pokemon);
-        showPokemon([pokemon])
+        if(searchValue === '') {
+            const typeSearch = await getPokemonbyType(type1)
+            showPokemon([typeSearch])
+        }
+        else {
+            const pokemon = await getPokemon(searchValue);
+            console.log(pokemon);
+            showPokemon([pokemon])
+        }
     }
     catch(error) {
         document.getElementById('cards').textContent = error.message;
@@ -56,6 +75,9 @@ function createCard(pokemon) {
     return card;
 }
 
-function showPokemon(list) {
+async function showPokemon(list) {
     document.getElementById('cards').replaceChildren(...list.map(createCard));
+    for(let i = 0; i < list.length; i++) {
+        const pokemon = await getPokemon(list[i]);
+    }
 }
