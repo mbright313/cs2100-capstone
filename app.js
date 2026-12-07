@@ -31,6 +31,7 @@ function validateTypes(type1, type2) {
     return true;
 }
 
+//finds shared pokemon between the two lists and creates a new list using those pokemon
 function scanTypeSearch(type1Names, type2Names) {
     const shared = [];
     for(let i = 0; i < type1Names.length; i++) {
@@ -117,8 +118,7 @@ async function showPokemonList(list, currentSearch) {
         document.getElementById('cards').appendChild(createCard(pokemon));
     }
 }
-async function showPokemon(list) {
-
+async function showPokemon(list, currentSearch) {
     document.getElementById('cards').replaceChildren();
     for(let i = 0; i < list.length; i++) {
         console.log(list[i]);
