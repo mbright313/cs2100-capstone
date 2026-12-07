@@ -19,6 +19,26 @@ async function fetchData(url, errorMessage) {
     return await response.json();
 }
 
+function validateTypes(type1, type2) {
+    if(type1 === type2) {
+        throw new Error("Pokemon cannot have two of the same type.");
+    }
+    else if(type1 === 'any' && type2 != 'none') {
+        throw new Error("You must use \'Type 1\' as the primary type.");
+    }
+    return true;
+}
+
+function scanTypeSearch(type1Names, type2Names) {
+    const shared = [];
+    for(let i = 0; i < type1Names.length; i++) {
+        if(type2Names.includes(type1Names[i])) {
+            shared.push(type1Names[i]);
+        }
+    }
+    return shared;
+}
+
 async function getPokemon(searchText) {
     const data = await fetchData(API_URL + '/' + String(searchText).toLowerCase().trim());
     return new Pokemon(data);
@@ -28,7 +48,7 @@ async function getPokemonbyType(type) {
     const data = await fetchData(TYPE_URL + "/" + type, 'Type not found.');
     const list = [];
     //iterates through every pokemon found through a type API call and adds them to a list
-    for(let i = 0; i < data.pokemon.length; i++) {
+    for(let i = 0; i < data.pokemon.length - 1; i++) {
         const pokemonEntry = data.pokemon[i].pokemon;
         list.push(pokemonEntry.name);
     }
@@ -45,17 +65,22 @@ document.getElementById('search-form').addEventListener('submit', async event =>
     //validate types here?
 
     try {
-        if(searchValue === '' && type1 != "any") {
+        if(searchValue === '' && type1 != "any" && type2 === "none") {
             const typeSearch = await getPokemonbyType(type1);
-            showPokemon(typeSearch);
+            await showPokemonList(typeSearch);
         }
         else if(searchValue === '' && type2 != "none") {
-            const typeSearch = awa
+            if(validateTypes(type1, type2)) {
+                const type1Search = await getPokemonbyType(type1);
+                const type2Search = await getPokemonbyType(type2);
+                const shared = scanTypeSearch(type1Search, type2Search);
+                await showPokemonList(shared);
+            }
         }
         else if(searchValue != '') {
             const pokemon = await getPokemon(searchValue);
             console.log(pokemon);
-            showPokemon([pokemon]);
+            await showPokemon([pokemon]);
         }
     }
     catch(error) {
@@ -78,11 +103,19 @@ function createCard(pokemon) {
     return card;
 }
 
-async function showPokemon(list) {
+async function showPokemonList(list) {
     document.getElementById('cards').replaceChildren();
-    for(let i = 0; i < list.length - 1; i++) {
+    for(let i = 0; i < list.length; i++) {
         console.log(list[i]);
         const pokemon = await getPokemon(list[i]);
+        document.getElementById('cards').appendChild(createCard(pokemon));
+    }
+}
+async function showPokemon(list) {
+    document.getElementById('cards').replaceChildren();
+    for(let i = 0; i < list.length; i++) {
+        console.log(list[i]);
+        const pokemon = await getPokemon(list[i].name);
         document.getElementById('cards').appendChild(createCard(pokemon));
     }
 }
