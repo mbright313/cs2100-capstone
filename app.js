@@ -1,6 +1,8 @@
 const API_URL = 'https://pokeapi.co/api/v2/pokemon';
 const TYPE_URL = 'https://pokeapi.co/api/v2/type';
 
+let searchCount = 0;
+
 class Pokemon {
     constructor(data) {
         this.id = data.id;
@@ -14,7 +16,7 @@ async function fetchData(url, errorMessage) {
     const response = await fetch(url);
     if(!response.ok)
     {
-        throw new Error(errorMessage)
+        throw new Error(errorMessage);
     }
     return await response.json();
 }
@@ -40,7 +42,7 @@ function scanTypeSearch(type1Names, type2Names) {
 }
 
 async function getPokemon(searchText) {
-    const data = await fetchData(API_URL + '/' + String(searchText).toLowerCase().trim());
+    const data = await fetchData(API_URL + '/' + String(searchText).toLowerCase().trim(), "Pokemon could not be found.");
     return new Pokemon(data);
 }
 
@@ -58,29 +60,30 @@ async function getPokemonbyType(type) {
 //Search button Event Listener
 document.getElementById('search-form').addEventListener('submit', async event => {
     event.preventDefault();
+
+    searchCount = searchCount + 1;
+    const currentSearch = searchCount;
     const searchValue = document.getElementById('search-bar').value;
     const type1 = document.getElementById('type-select').value;
     const type2 = document.getElementById('type2-select').value;
 
-    //validate types here?
-
     try {
         if(searchValue === '' && type1 != "any" && type2 === "none") {
             const typeSearch = await getPokemonbyType(type1);
-            await showPokemonList(typeSearch);
+            await showPokemonList(typeSearch, currentSearch);
         }
         else if(searchValue === '' && type2 != "none") {
             if(validateTypes(type1, type2)) {
                 const type1Search = await getPokemonbyType(type1);
                 const type2Search = await getPokemonbyType(type2);
                 const shared = scanTypeSearch(type1Search, type2Search);
-                await showPokemonList(shared);
+                await showPokemonList(shared, currentSearch);
             }
         }
         else if(searchValue != '') {
             const pokemon = await getPokemon(searchValue);
             console.log(pokemon);
-            await showPokemon([pokemon]);
+            await showPokemon([pokemon], currentSearch);
         }
     }
     catch(error) {
@@ -103,19 +106,26 @@ function createCard(pokemon) {
     return card;
 }
 
-async function showPokemonList(list) {
+async function showPokemonList(list, currentSearch) {
     document.getElementById('cards').replaceChildren();
     for(let i = 0; i < list.length; i++) {
         console.log(list[i]);
         const pokemon = await getPokemon(list[i]);
+        if(currentSearch !== searchCount) {
+            return;
+        }
         document.getElementById('cards').appendChild(createCard(pokemon));
     }
 }
 async function showPokemon(list) {
+
     document.getElementById('cards').replaceChildren();
     for(let i = 0; i < list.length; i++) {
         console.log(list[i]);
         const pokemon = await getPokemon(list[i].name);
+        if(currentSearch !== searchCount) {
+            return;
+        }
         document.getElementById('cards').appendChild(createCard(pokemon));
     }
 }
