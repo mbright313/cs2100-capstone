@@ -7,7 +7,7 @@ class Pokemon {
     constructor(data) {
         this.id = data.id;
         this.name = data.name;
-        this.types = data.types.map(t => t.type.name);
+        this.types = data.types.map(t => t.type.name.charAt(0).toUpperCase() + t.type.name.slice(1));
         this.image = data.sprites.front_default;
     }
 }
@@ -98,7 +98,7 @@ function createCard(pokemon) {
     img.src = pokemon.image;
     img.alt = pokemon.name;
     const name = document.createElement('h3');
-    name.textContent = '#' + pokemon.id + ' ' + pokemon.name;
+    name.textContent = '#' + pokemon.id + ' ' + pokemon.name.charAt(0).toUpperCase() + pokemon.name.slice(1);
     const types = document.createElement('p');
     types.textContent = pokemon.types.join(', ');
 
